@@ -1,0 +1,422 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+:root {
+    --jazzberry-jam: #b40d5b;
+    --razzmatazz: #f1127a;
+    --jacaranda: #2a0315;
+    --hopbush: #ce5d92;
+    --disco: #7d1747;
+    --pale-slate: #cec5c9;
+    --persian-pink: #f485ba;
+    --rouge: #a23e6c;
+    --tawny-port: #5c243e;
+}
+
+.gradient-header {
+    background: linear-gradient(135deg, var(--disco) 0%, var(--jazzberry-jam) 50%, var(--rouge) 100%);
+}
+
+.gradient-progress {
+    background: linear-gradient(90deg, var(--razzmatazz) 0%, var(--jazzberry-jam) 100%);
+}
+
+.icon-box {
+    background: linear-gradient(135deg, var(--persian-pink) 0%, var(--hopbush) 100%);
+}
+
+.badge-status-complete {
+    background-color: var(--hopbush);
+    color: white;
+}
+
+.badge-status-inprogress {
+    background-color: rgba(206, 93, 146, 0.15);
+    color: var(--disco);
+    border: 1px solid var(--hopbush);
+}
+
+.badge-status-late {
+    background-color: rgba(180, 13, 91, 0.15);
+    color: var(--jazzberry-jam);
+    border: 1px solid var(--jazzberry-jam);
+    animation: pulse 2s infinite;
+}
+
+.badge-status-pending {
+    background-color: rgba(206, 197, 201, 0.3);
+    color: var(--tawny-port);
+    border: 1px solid var(--pale-slate);
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+.badge-paper {
+    background-color: rgba(244, 133, 186, 0.15);
+    color: var(--rouge);
+    border: 1px solid var(--persian-pink);
+}
+
+.badge-study {
+    background-color: rgba(206, 93, 146, 0.15);
+    color: var(--disco);
+    border: 1px solid var(--hopbush);
+}
+
+.badge-stat {
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.btn-primary-custom {
+    background: linear-gradient(135deg, var(--razzmatazz) 0%, var(--jazzberry-jam) 100%);
+    border: none;
+    color: white;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-primary-custom:hover {
+    background: linear-gradient(135deg, var(--jazzberry-jam) 0%, var(--disco) 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(180, 13, 91, 0.3);
+    color: white;
+}
+
+.card-custom {
+    border: none;
+    box-shadow: 0 2px 8px rgba(42, 3, 21, 0.08);
+    transition: box-shadow 0.3s, transform 0.3s;
+}
+
+.card-custom:hover {
+    box-shadow: 0 4px 16px rgba(42, 3, 21, 0.12);
+    transform: translateY(-2px);
+}
+
+.text-primary-custom {
+    color: var(--jazzberry-jam);
+}
+
+.text-secondary-custom {
+    color: var(--tawny-port);
+}
+
+.border-custom {
+    border-color: var(--pale-slate) !important;
+}
+
+.progress {
+    border-radius: 10px;
+    background-color: rgba(206, 197, 201, 0.2);
+}
+
+.progress-bar {
+    border-radius: 10px;
+}
+
+.deadline-badge {
+    font-size: 0.85rem;
+    font-weight: 500;
+    padding: 0.4rem 0.8rem;
+}
+
+.time-remaining {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.day-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.day-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1.25rem;
+}
+/* Add to existing style block */
+.day-row {
+    transition: all 0.3s ease;
+}
+
+.day-row:hover {
+    box-shadow: 0 4px 16px rgba(42, 3, 21, 0.12);
+    transform: translateY(-2px);
+}
+
+.small-badge {
+    font-size: 0.75rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 991px) {
+    .day-row .row > div {
+        margin-bottom: 0.75rem;
+    }
+    .day-row .row > div:last-child {
+        margin-bottom: 0;
+    }
+}
+</style>
+
+<!-- Header Section -->
+<div class="row align-items-center mb-4">
+    <div class="col-md-8">
+        <div class="d-flex align-items-center gap-3">
+            <div class="icon-box p-3 rounded-3 shadow-sm">
+                <i class="bi bi-calendar-check fs-2 text-white"></i>
+            </div>
+            <div>
+                <h1 class="mb-1 fw-bold text-secondary-custom">Daily Milestones</h1>
+                <p class="text-muted mb-0">Track your paper restructuring and study progress</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+        <a href="{{ url_for('milestone.add_milestone') }}" class="btn btn-primary-custom btn-lg shadow-sm">
+            <i class="bi bi-plus-circle me-2"></i>Add Milestone
+        </a>
+        <a href="{{ url_for('milestone.archive_view') }}" class="btn btn-outline-secondary btn-lg shadow-sm ms-2">
+            <i class="bi bi-archive me-2"></i>Archive
+        </a>
+    </div>
+</div>
+<!-- Add this after the header section -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ 'info' if category == 'message' else category }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<!-- Add a note about archiving policy -->
+<div class="alert alert-info mb-4">
+    <div class="d-flex align-items-center">
+        <i class="bi bi-info-circle-fill fs-4 me-3"></i>
+        <div>
+            <strong>Note:</strong> Completed milestones are automatically archived only after their deadline has passed.
+            <br><small>You can manually archive completed milestones before their deadline.</small>
+        </div>
+    </div>
+</div>
+<!-- Progress Overview Card -->
+<div class="card card-custom mb-4">
+    <div class="card-body p-4">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h5 class="card-title fw-semibold mb-3 text-secondary-custom">Overall Progress</h5>
+                <div class="progress" style="height: 32px;">
+                    <div class="progress-bar gradient-progress" 
+                         role="progressbar" 
+                         style="width: {{ progress }}%;"
+                         aria-valuenow="{{ progress }}" 
+                         aria-valuemin="0" 
+                         aria-valuemax="100">
+                        <span class="fw-semibold">{{ "%.1f"|format(progress) }}%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mt-3 mt-md-0">
+                <div class="d-flex flex-wrap gap-2 justify-content-md-end">
+                    <span class="badge badge-stat badge-status-complete" style="padding: 0.5rem 0.75rem;">
+                        <i class="bi bi-check-circle me-1"></i>{{ completed }} Completed
+                    </span>
+                    <span class="badge badge-stat badge-status-pending" style="padding: 0.5rem 0.75rem;">
+                        <i class="bi bi-list-task me-1"></i>{{ total - completed }} Pending
+                    </span>
+                    <span class="badge badge-stat" style="background-color: rgba(241, 18, 122, 0.15); color: var(--jazzberry-jam); border: 1px solid var(--razzmatazz); padding: 0.5rem 0.75rem;">
+                        <i class="bi bi-archive me-1"></i>{{ archived_count }} Archived
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Days Overview -->
+<!-- Days Overview -->
+{% if day_summaries %}
+<div class="day-rows-container">
+    {% for day in day_summaries %}
+    <div class="day-row mb-3 p-3 rounded-3 bg-white shadow-sm border border-custom">
+        <div class="row align-items-center g-3">
+            <!-- Day Info -->
+            <div class="col-lg-2">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="day-icon-small d-flex align-items-center justify-content-center rounded-2 text-white fw-bold" 
+                         style="width: 48px; height: 48px; background: linear-gradient(135deg, var(--persian-pink) 0%, var(--hopbush) 100%);">
+                        {{ day.day_number }}
+                    </div>
+                    <div>
+                        <h5 class="mb-0 fw-semibold text-secondary-custom">Day {{ day.day_number }}</h5>
+                        <small class="text-muted d-block">{{ day.date.strftime('%b %d, %Y') if day.date else 'No date' }}</small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Status & Progress -->
+            <div class="col-lg-5">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="badge badge-status-{{ day.status }}">
+                        {% if day.status == 'complete' %}
+                        <i class="bi bi-check-circle me-1"></i>Complete
+                        {% elif day.status == 'inprogress' %}
+                        <i class="bi bi-arrow-clockwise me-1"></i>In Progress
+                        {% elif day.status == 'late' %}
+                        <i class="bi bi-exclamation-triangle me-1"></i>Late
+                        {% else %}
+                        <i class="bi bi-clock me-1"></i>Pending
+                        {% endif %}
+                    </span>
+                    <div class="flex-grow-1">
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar gradient-progress" 
+                                 role="progressbar" 
+                                 style="width: {{ day.progress }}%;"
+                                 aria-valuenow="{{ day.progress }}" 
+                                 aria-valuemin="0" 
+                                 aria-valuemax="100">
+                            </div>
+                        </div>
+                    </div>
+                    <span class="fw-bold text-primary-custom">{{ "%.0f"|format(day.progress) }}%</span>
+                </div>
+            </div>
+            
+            <!-- Stats -->
+            <div class="col-lg-3">
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="badge badge-paper px-2 py-1 small-badge" title="Paper milestones">
+                        <i class="bi bi-file-text"></i> {{ day.paper_count }}
+                    </span>
+                    <span class="badge badge-study px-2 py-1 small-badge" title="Study milestones">
+                        <i class="bi bi-book"></i> {{ day.study_count }}
+                    </span>
+                    <span class="badge badge-status-complete px-2 py-1 small-badge" title="Completed">
+                        {{ day.completed_milestones }}/{{ day.total_milestones }}
+                    </span>
+                    {% if day.late_milestones > 0 %}
+                    <span class="badge badge-status-late px-2 py-1 small-badge" title="Late">
+                        <i class="bi bi-exclamation-triangle"></i> {{ day.late_milestones }}
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Deadline & Action -->
+            <div class="col-lg-2">
+                <div class="d-flex align-items-center justify-content-lg-end gap-2">
+                    {% if day.closest_deadline %}
+                    <small class="time-remaining text-nowrap small" data-deadline="{{ day.closest_deadline.isoformat() }}">
+                        <span class="time-text">...</span>
+                    </small>
+                    {% endif %}
+                    <a href="{{ url_for('milestone.day_view', day_number=day.day_number) }}" 
+                       class="btn btn-sm btn-primary-custom">
+                        <i class="bi bi-arrow-right-circle"></i> View
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+    <h4 class="text-muted mt-3 mb-2">No days with milestones yet</h4>
+    <p class="text-muted mb-4">Start by adding some milestones to your days</p>
+    <a href="{{ url_for('milestone.add_milestone') }}" class="btn btn-primary-custom">
+        <i class="bi bi-plus-circle me-2"></i>Add First Milestone
+    </a>
+</div>
+{% endif %}
+
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Calculate and update time remaining for day deadlines
+    function updateTimeRemaining() {
+        const timeElements = document.querySelectorAll('.time-remaining');
+        const now = new Date();
+        
+        timeElements.forEach(el => {
+            const deadlineStr = el.dataset.deadline;
+            const textSpan = el.querySelector('.time-text');
+            
+            // Parse the deadline and set to end of day (11:59:59 PM)
+            const deadline = new Date(deadlineStr);
+            deadline.setHours(23, 59, 59, 999);
+            
+            const diff = deadline - now;
+            
+            // Calculate time components
+            const totalDays = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+            
+            if (diff < 0) {
+                // Calculate overdue time
+                const absDiff = Math.abs(diff);
+                const overdueDays = Math.floor(absDiff / (1000 * 60 * 60 * 24));
+                
+                if (overdueDays > 0) {
+                    textSpan.innerHTML = `<strong>Overdue by ${overdueDays} day${overdueDays !== 1 ? 's' : ''}</strong>`;
+                } else {
+                    textSpan.innerHTML = `<strong>Overdue</strong>`;
+                }
+                textSpan.style.color = 'var(--jazzberry-jam)';
+                el.style.color = 'var(--jazzberry-jam)';
+            } else if (totalDays === 0) {
+                // Due today
+                if (hours > 0) {
+                    textSpan.innerHTML = `<strong>Today (${hours}h ${minutes}m)</strong>`;
+                } else if (minutes > 0) {
+                    textSpan.innerHTML = `<strong>Today (${minutes}m ${seconds}s)</strong>`;
+                } else {
+                    textSpan.innerHTML = `<strong>Today (${seconds}s!)</strong>`;
+                }
+                textSpan.style.color = 'var(--razzmatazz)';
+                el.style.color = 'var(--razzmatazz)';
+            } else if (totalDays === 1) {
+                textSpan.innerHTML = `<strong>Tomorrow</strong>`;
+                textSpan.style.color = 'var(--rouge)';
+                el.style.color = 'var(--rouge)';
+            } else if (totalDays <= 7) {
+                textSpan.innerHTML = `<strong>${totalDays} days</strong>`;
+                textSpan.style.color = 'var(--disco)';
+                el.style.color = 'var(--disco)';
+            } else {
+                textSpan.innerHTML = `<strong>${totalDays} days</strong>`;
+                textSpan.style.color = 'var(--tawny-port)';
+                el.style.color = 'var(--tawny-port)';
+            }
+        });
+    }
+    
+    // Update immediately and every minute for real-time updates
+    updateTimeRemaining();
+    setInterval(updateTimeRemaining, 60000); // Update every minute
+});
+</script>
+{% endblock %}

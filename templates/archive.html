@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+:root {
+    --jazzberry-jam: #b40d5b;
+    --razzmatazz: #f1127a;
+    --jacaranda: #2a0315;
+    --hopbush: #ce5d92;
+    --disco: #7d1747;
+    --pale-slate: #cec5c9;
+    --persian-pink: #f485ba;
+    --rouge: #a23e6c;
+    --tawny-port: #5c243e;
+}
+
+.header-gradient {
+    background: linear-gradient(135deg, var(--disco) 0%, var(--jazzberry-jam) 50%, var(--rouge) 100%);
+}
+
+.badge-paper {
+    background-color: rgba(244, 133, 186, 0.15);
+    color: var(--rouge);
+    border: 1px solid var(--persian-pink);
+}
+
+.badge-study {
+    background-color: rgba(206, 93, 146, 0.15);
+    color: var(--disco);
+    border: 1px solid var(--hopbush);
+}
+
+.text-primary-custom {
+    color: var(--jazzberry-jam);
+}
+
+.text-secondary-custom {
+    color: var(--tawny-port);
+}
+
+.border-custom {
+    border-color: var(--pale-slate) !important;
+}
+
+.btn-primary-custom {
+    background: linear-gradient(135deg, var(--razzmatazz) 0%, var(--jazzberry-jam) 100%);
+    border: none;
+    color: white;
+    transition: all 0.3s ease;
+}
+
+.btn-primary-custom:hover {
+    background: linear-gradient(135deg, var(--jazzberry-jam) 0%, var(--disco) 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(180, 13, 91, 0.3);
+    color: white;
+}
+
+.btn-outline-custom {
+    border: 1px solid var(--hopbush);
+    color: var(--disco);
+    background: transparent;
+    transition: all 0.3s ease;
+}
+
+.btn-outline-custom:hover {
+    background-color: rgba(206, 93, 146, 0.1);
+    color: var(--jazzberry-jam);
+    transform: translateY(-1px);
+}
+
+.btn-outline-success-custom {
+    border: 1px solid var(--hopbush);
+    color: var(--hopbush);
+    background: transparent;
+    transition: all 0.3s ease;
+}
+
+.btn-outline-success-custom:hover {
+    background-color: var(--hopbush);
+    color: white;
+}
+
+.archive-row {
+    background: white;
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-bottom: 0.75rem;
+    box-shadow: 0 2px 8px rgba(42, 3, 21, 0.08);
+    transition: all 0.3s ease;
+    border: 1px solid var(--pale-slate);
+}
+
+.archive-row:hover {
+    box-shadow: 0 4px 16px rgba(42, 3, 21, 0.12);
+    transform: translateY(-2px);
+}
+
+.milestone-title {
+    font-weight: 600;
+    color: var(--jacaranda);
+    margin-bottom: 0.25rem;
+}
+
+.milestone-description {
+    color: var(--tawny-port);
+    font-size: 0.9rem;
+}
+
+.date-info {
+    font-size: 0.85rem;
+    color: var(--rouge);
+}
+
+.empty-state {
+    background: rgba(244, 133, 186, 0.05);
+    border: 2px dashed var(--persian-pink);
+    border-radius: 16px;
+    padding: 3rem 2rem;
+    text-align: center;
+}
+</style>
+
+<!-- Header -->
+<div class="row align-items-center mb-4">
+    <div class="col-md-8">
+        <div class="d-flex align-items-center gap-3">
+            <div class="p-3 rounded-3 shadow-sm" style="background: linear-gradient(135deg, var(--persian-pink) 0%, var(--hopbush) 100%);">
+                <i class="bi bi-archive fs-2 text-white"></i>
+            </div>
+            <div>
+                <h1 class="mb-1 fw-bold text-secondary-custom">Archived Milestones</h1>
+                <p class="text-muted mb-0">Completed milestones that have been archived</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+        <a href="{{ url_for('milestone.index') }}" class="btn btn-primary-custom btn-lg">
+            <i class="bi bi-arrow-left me-2"></i>Back to Active
+        </a>
+    </div>
+</div>
+
+{% if archived %}
+<div class="mb-4">
+    <div class="text-end">
+        <span class="badge" style="background-color: rgba(241, 18, 122, 0.15); color: var(--jazzberry-jam); border: 1px solid var(--razzmatazz);">
+            <i class="bi bi-archive me-1"></i>{{ archived|length }} Archived
+        </span>
+    </div>
+</div>
+
+<!-- Archived Items -->
+<div class="archive-list">
+    {% for milestone in archived %}
+    <div class="archive-row">
+        <div class="row align-items-center g-3">
+            <!-- Title & Description -->
+            <div class="col-lg-4">
+                <div class="milestone-title">{{ milestone.title }}</div>
+                {% if milestone.description %}
+                <div class="milestone-description">{{ milestone.description }}</div>
+                {% endif %}
+            </div>
+            
+            <!-- Category & Subject -->
+            <div class="col-lg-2">
+                {% if milestone.category == 'paper' %}
+                <span class="badge badge-paper px-3 py-2">
+                    <i class="bi bi-file-text me-1"></i>Paper
+                </span>
+                {% else %}
+                <span class="badge badge-study px-3 py-2">
+                    <i class="bi bi-book me-1"></i>Study
+                </span>
+                {% endif %}
+                {% if milestone.subject %}
+                <div class="small text-secondary-custom mt-1">{{ milestone.subject }}</div>
+                {% endif %}
+            </div>
+            
+            <!-- Dates -->
+            <div class="col-lg-3">
+                <div class="date-info">
+                    <i class="bi bi-check-circle text-success me-1"></i>
+                    {% if milestone.completed_date %}
+                    Completed: {{ milestone.completed_date.strftime('%b %d, %Y') }}
+                    {% else %}
+                    <span class="text-warning">Not completed</span>
+                    {% endif %}
+                </div>
+                <div class="date-info mt-1">
+                    <i class="bi bi-archive text-primary-custom me-1"></i>
+                    {% if milestone.archived_date %}
+                    Archived: {{ milestone.archived_date.strftime('%b %d, %Y') }}
+                    {% else %}
+                    Recently archived
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Actions -->
+            <div class="col-lg-3 text-lg-end">
+                <div class="btn-group btn-group-sm">
+                    <a href="{{ url_for('milestone.unarchive_milestone', id=milestone.id) }}" 
+                       class="btn btn-outline-success-custom"
+                       onclick="return confirm('Unarchive this milestone? It will return to active list.')">
+                        <i class="bi bi-arrow-up-circle me-1"></i>Unarchive
+                    </a>
+                    <a href="{{ url_for('milestone.edit_milestone', id=milestone.id) }}" 
+                       class="btn btn-outline-custom">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<!-- Empty State -->
+<div class="empty-state">
+    <i class="bi bi-inbox fs-1 text-muted mb-3 d-block"></i>
+    <h4 class="text-muted mb-2">No archived milestones yet</h4>
+    <p class="text-muted mb-4">Completed milestones will appear here once archived</p>
+    <a href="{{ url_for('milestone.index') }}" class="btn btn-primary-custom">
+        <i class="bi bi-arrow-left me-2"></i>Back to Active Milestones
+    </a>
+</div>
+{% endif %}
+{% endblock %}

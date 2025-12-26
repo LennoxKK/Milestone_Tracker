@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug SQL Query Tool - Milestone Tracker</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <!-- Theme CSS -->
+    <style>
+        :root {
+            --jazzberry-jam: #b40d5b;
+            --razzmatazz: #f1127a;
+            --jacaranda: #2a0315;
+            --hopbush: #ce5d92;
+            --disco: #7d1747;
+            --pale-slate: #cec5c9;
+            --persian-pink: #f485ba;
+            --rouge: #a23e6c;
+            --tawny-port: #5c243e;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --text-primary: #212529;
+            --text-secondary: #6c757d;
+            --border-color: #dee2e6;
+            --card-bg: #ffffff;
+            --input-bg: #ffffff;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #0dcaf0;
+            --success-color: #198754;
+        }
+
+        [data-bs-theme="dark"] {
+            --bg-primary: #1a1a2e;
+            --bg-secondary: #16213e;
+            --text-primary: #e6e6e6;
+            --text-secondary: #a0a0a0;
+            --border-color: #2d3748;
+            --card-bg: #0f3460;
+            --input-bg: #2d3748;
+            --shadow-color: rgba(0, 0, 0, 0.3);
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #0dcaf0;
+            --success-color: #198754;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        /* Card Styling */
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 8px var(--shadow-color);
+            transition: box-shadow 0.3s;
+        }
+
+        .card:hover {
+            box-shadow: 0 4px 16px var(--shadow-color);
+        }
+
+        /* Alert Styling */
+        .alert {
+            background-color: var(--card-bg);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .alert-warning {
+            border-left: 4px solid var(--warning-color);
+        }
+
+        .alert-danger {
+            border-left: 4px solid var(--danger-color);
+        }
+
+        .alert-success {
+            border-left: 4px solid var(--success-color);
+        }
+
+        .alert-info {
+            border-left: 4px solid var(--info-color);
+        }
+
+        /* Form Controls */
+        .form-control,
+        .form-select {
+            background-color: var(--input-bg);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--hopbush);
+            box-shadow: 0 0 0 0.2rem rgba(206, 93, 146, 0.25);
+        }
+
+        /* Code Styling */
+        code {
+            background-color: color-mix(in srgb, var(--border-color) 20%, transparent);
+            color: var(--text-primary);
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+        }
+
+        pre {
+            background-color: color-mix(in srgb, var(--border-color) 10%, transparent);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 5px;
+            padding: 1rem;
+            overflow-x: auto;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+        }
+
+        pre.code-dark {
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+        }
+
+        /* Table Styling */
+        .table {
+            color: var(--text-primary);
+            border-color: var(--border-color);
+        }
+
+        .table-striped tbody tr:nth-of-type(odd) {
+            background-color: color-mix(in srgb, var(--border-color) 10%, transparent);
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: color-mix(in srgb, var(--hopbush) 5%, transparent);
+        }
+
+        .table-dark {
+            background: linear-gradient(135deg, var(--disco) 0%, var(--jazzberry-jam) 50%, var(--rouge) 100%);
+        }
+
+        /* Button Styling */
+        .btn-outline-custom {
+            border-color: var(--hopbush);
+            color: var(--disco);
+        }
+
+        .btn-outline-custom:hover {
+            background-color: var(--hopbush);
+            border-color: var(--hopbush);
+            color: white;
+        }
+
+        /* Badge Styling */
+        .badge.bg-secondary {
+            background-color: var(--text-secondary) !important;
+        }
+
+        .badge.bg-success {
+            background-color: var(--success-color) !important;
+        }
+
+        /* List Group Styling */
+        .list-group-item {
+            background-color: var(--card-bg);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .list-group-item-action:hover {
+            background-color: color-mix(in srgb, var(--border-color) 30%, transparent);
+        }
+
+        .list-group-item-warning {
+            background-color: color-mix(in srgb, var(--warning-color) 10%, var(--card-bg));
+            border-color: var(--warning-color);
+        }
+
+        .list-group-item-danger {
+            background-color: color-mix(in srgb, var(--danger-color) 10%, var(--card-bg));
+            border-color: var(--danger-color);
+        }
+
+        /* Breadcrumb */
+        .breadcrumb {
+            background-color: color-mix(in srgb, var(--border-color) 10%, transparent);
+            border-radius: 5px;
+        }
+
+        .breadcrumb-item.active {
+            color: var(--text-secondary);
+        }
+
+        /* Theme Toggle */
+        .theme-toggle-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .theme-toggle {
+            background: linear-gradient(135deg, var(--razzmatazz) 0%, var(--jazzberry-jam) 100%);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px var(--shadow-color);
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--shadow-color);
+        }
+
+        /* Text Colors */
+        .text-muted {
+            color: var(--text-secondary) !important;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container-fluid {
+                padding: 10px;
+            }
+            
+            .theme-toggle-container {
+                top: 10px;
+                right: 10px;
+            }
+            
+            .theme-toggle {
+                width: 36px;
+                height: 36px;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--hopbush);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--disco);
+        }
+    </style>
+</head>
+<body>
+    <!-- Theme Toggle Button -->
+    <div class="theme-toggle-container">
+        <button class="btn btn-sm theme-toggle" id="themeToggle" title="Toggle theme">
+            <i class="bi bi-sun-fill"></i>
+        </button>
+    </div>
+
+    <div class="container-fluid py-4">
+        <div class="row mb-4">
+            <div class="col-12">
+                <h2 class="text-primary-custom">
+                    <i class="bi bi-terminal me-2"></i>SQL Query Debug Tool
+                </h2>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb py-2 px-3">
+                        <li class="breadcrumb-item">
+                            <a href="{{ url_for('debug_database') }}" class="text-decoration-none">
+                                <i class="bi bi-speedometer2 me-1"></i>Debug Dashboard
+                            </a>
+                        </li>
+                        <li class="breadcrumb-item active" aria-current="page">
+                            <i class="bi bi-terminal me-1"></i>SQL Query Tool
+                        </li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-10 offset-lg-1">
+                <!-- Main Query Card -->
+                <div class="card">
+                    <div class="card-header" style="background: linear-gradient(135deg, var(--disco) 0%, var(--jazzberry-jam) 100%); color: white;">
+                        <h4 class="mb-0"><i class="bi bi-terminal me-2"></i>Execute Raw SQL Query</h4>
+                    </div>
+                    <div class="card-body">
+                        <!-- Warning Alert -->
+                        <div class="alert alert-warning">
+                            <div class="d-flex align-items-start">
+                                <i class="bi bi-exclamation-triangle-fill fs-4 me-3" style="color: var(--warning-color);"></i>
+                                <div>
+                                    <h5 class="alert-heading mb-2">⚠️ Warning - Potentially Dangerous Tool</h5>
+                                    <p class="mb-2"><strong>This tool allows direct SQL execution on your database.</strong></p>
+                                    <ul class="mb-0">
+                                        <li>Only execute queries you understand completely</li>
+                                        <li>Avoid DROP, DELETE, or TRUNCATE without proper WHERE clauses</li>
+                                        <li>Always have a backup before making changes</li>
+                                        <li>Test queries in development first</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Query Form -->
+                        <form method="POST" action="{{ url_for('debug_query') }}">
+                            <div class="mb-4">
+                                <label for="sql_query" class="form-label fw-bold">SQL Query</label>
+                                <textarea class="form-control font-monospace" 
+                                          id="sql_query" 
+                                          name="sql_query" 
+                                          rows="6" 
+                                          placeholder="SELECT * FROM milestone WHERE day_number = 1"
+                                          required>{{ query if query else '' }}</textarea>
+                                <div class="form-text mt-2">
+                                    <i class="bi bi-info-circle me-1"></i> 
+                                    Enter any valid SQL query. Examples: 
+                                    <code class="ms-2">SELECT * FROM milestone</code>
+                                    <code class="ms-2">UPDATE milestone SET completed = 1 WHERE id = 1</code>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <a href="{{ url_for('debug_database') }}" class="btn btn-outline-custom">
+                                        <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+                                    </a>
+                                    <a href="{{ url_for('milestone.index') }}" class="btn btn-outline-secondary ms-2">
+                                        <i class="bi bi-house me-1"></i>Back to App
+                                    </a>
+                                </div>
+                                <div>
+                                    <button type="reset" class="btn btn-outline-danger me-2">
+                                        <i class="bi bi-x-circle me-1"></i>Clear
+                                    </button>
+                                    <button type="submit" class="btn btn-success" style="background: linear-gradient(135deg, var(--hopbush) 0%, var(--rouge) 100%); border: none;">
+                                        <i class="bi bi-play-circle me-1"></i>Execute Query
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+
+                        <!-- Error Display -->
+                        {% if error %}
+                        <div class="alert alert-danger mt-4">
+                            <div class="d-flex align-items-start">
+                                <i class="bi bi-x-octagon-fill fs-4 me-3" style="color: var(--danger-color);"></i>
+                                <div class="w-100">
+                                    <h5 class="alert-heading mb-2">SQL Execution Error</h5>
+                                    <pre class="code-dark mb-0 p-3 rounded">{{ error }}</pre>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Results Display -->
+                        {% if results %}
+                        <div class="mt-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="mb-0">
+                                    <i class="bi bi-check-circle-fill me-2" style="color: var(--success-color);"></i>
+                                    Query Results
+                                </h5>
+                                <span class="badge bg-secondary">
+                                    {% if results.rows %}
+                                        {{ results.rows|length }} row(s)
+                                    {% else %}
+                                        {{ results.rowcount }} row(s) affected
+                                    {% endif %}
+                                </span>
+                            </div>
+
+                            {% if results.message %}
+                            <div class="alert alert-success">
+                                <i class="bi bi-check-circle me-2"></i>
+                                {{ results.message }}
+                            </div>
+                            {% else %}
+                            {% if results.rows %}
+                            <div class="table-responsive">
+                                <table class="table table-striped table-bordered table-hover">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            {% for column in results.columns %}
+                                            <th>{{ column }}</th>
+                                            {% endfor %}
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for row in results.rows %}
+                                        <tr>
+                                            {% for value in row %}
+                                            <td class="{% if value is none %}text-muted fst-italic{% endif %}">
+                                                {% if value is none %}
+                                                    <span class="badge bg-secondary">NULL</span>
+                                                {% elif value is string %}
+                                                    {{ value }}
+                                                {% elif value is boolean %}
+                                                    <span class="badge {% if value %}bg-success{% else %}bg-secondary{% endif %}">
+                                                        {{ 'True' if value else 'False' }}
+                                                    </span>
+                                                {% elif value is number %}
+                                                    {{ value }}
+                                                {% elif value is sequence and not value is string %}
+                                                    <code>{{ value|tojson if value|tojson is defined else value }}</code>
+                                                {% else %}
+                                                    {{ value|string }}
+                                                {% endif %}
+                                            </td>
+                                            {% endfor %}
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle me-2"></i>
+                                No rows returned. Query affected {{ results.rowcount }} row(s).
+                            </div>
+                            {% endif %}
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Quick Queries Card -->
+                <div class="card mt-4">
+                    <div class="card-header" style="background: linear-gradient(135deg, var(--persian-pink) 0%, var(--hopbush) 100%); color: white;">
+                        <h5 class="mb-0"><i class="bi bi-lightning me-2"></i>Quick Query Templates</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <!-- SELECT Queries -->
+                            <div class="col-md-6 mb-3">
+                                <h6 class="border-bottom pb-2 mb-3">
+                                    <i class="bi bi-search me-2" style="color: var(--info-color);"></i>SELECT Queries
+                                </h6>
+                                <div class="list-group">
+                                    {% set select_queries = [
+                                        ('SELECT * FROM milestone LIMIT 10', 'Get first 10 records'),
+                                        ('SELECT id, title, completed FROM milestone WHERE day_number = 1', 'Get day 1 milestones'),
+                                        ('SELECT category, COUNT(*) as count FROM milestone GROUP BY category', 'Count by category'),
+                                        ('SELECT * FROM milestone WHERE completed = 0 AND archived = 0 ORDER BY deadline', 'Pending active milestones')
+                                    ] %}
+                                    {% for query_text, description in select_queries %}
+                                    <a href="javascript:void(0)" class="list-group-item list-group-item-action" onclick="setQuery('{{ query_text }}')">
+                                        <code>{{ query_text }}</code>
+                                        <small class="text-muted d-block mt-1">{{ description }}</small>
+                                    </a>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <!-- UPDATE/DELETE Queries -->
+                            <div class="col-md-6">
+                                <h6 class="border-bottom pb-2 mb-3" style="color: var(--danger-color);">
+                                    <i class="bi bi-exclamation-triangle me-2"></i>DANGER ZONE (Modify Data)
+                                </h6>
+                                <div class="list-group">
+                                    {% set dangerous_queries = [
+                                        ('UPDATE milestone SET completed = 1 WHERE id = 5', 'Mark milestone #5 as completed', 'warning'),
+                                        ('DELETE FROM milestone WHERE archived = 1 AND completed = 1', 'Delete completed & archived', 'warning'),
+                                        ('UPDATE milestone SET day_number = day_number + 1 WHERE day_number < 7', 'Increment day numbers', 'warning'),
+                                        ('DELETE FROM milestone WHERE id > 100', '⚠️ Delete high ID records', 'danger')
+                                    ] %}
+                                    {% for query_text, description, danger_level in dangerous_queries %}
+                                    <a href="javascript:void(0)" 
+                                       class="list-group-item list-group-item-action list-group-item-{{ danger_level }}" 
+                                       onclick="setQuery('{{ query_text }}')">
+                                        <code>{{ query_text }}</code>
+                                        <small class="text-muted d-block mt-1">{{ description }}</small>
+                                    </a>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Schema Info -->
+                        <div class="mt-4 pt-3 border-top">
+                            <h6><i class="bi bi-diagram-3 me-2"></i>Database Schema</h6>
+                            <div class="alert alert-light">
+                                <small>
+                                    <strong>Table:</strong> <code>milestone</code><br>
+                                    <strong>Columns:</strong> id, title, description, category, subject, target, deadline, completed, archived, completed_date, archived_date, day_number, specific_goals, created_at<br>
+                                    <a href="{{ url_for('debug_schema') }}" class="btn btn-sm btn-outline-secondary mt-2" target="_blank">
+                                        <i class="bi bi-code-square me-1"></i>View Full Schema
+                                    </a>
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Info -->
+                <div class="text-center mt-4 text-muted">
+                    <small>
+                        <i class="bi bi-database me-1"></i>Database Debug Tool | 
+                        <i class="bi bi-clock me-1"></i>
+                        <span id="serverTime">{{ now.strftime('%Y-%m-%d %H:%M:%S') if now else '' }}</span>
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Theme Script -->
+    <script>
+        // Theme Management
+        class ThemeManager {
+            constructor() {
+                this.themeToggle = document.getElementById('themeToggle');
+                this.htmlElement = document.documentElement;
+                this.currentTheme = localStorage.getItem('theme') || 'light';
+                
+                this.init();
+            }
+            
+            init() {
+                this.setTheme(this.currentTheme);
+                this.themeToggle.addEventListener('click', () => this.toggleTheme());
+                
+                if (!localStorage.getItem('theme')) {
+                    this.updateSystemPreference();
+                    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', 
+                        () => this.updateSystemPreference());
+                }
+            }
+            
+            setTheme(theme) {
+                this.htmlElement.setAttribute('data-bs-theme', theme);
+                this.currentTheme = theme;
+                localStorage.setItem('theme', theme);
+                this.updateToggleIcon();
+            }
+            
+            toggleTheme() {
+                const newTheme = this.currentTheme === 'light' ? 'dark' : 'light';
+                this.setTheme(newTheme);
+            }
+            
+            updateToggleIcon() {
+                const icon = this.themeToggle.querySelector('i');
+                if (this.currentTheme === 'dark') {
+                    icon.className = 'bi bi-moon-fill';
+                    this.themeToggle.title = 'Switch to light mode';
+                } else {
+                    icon.className = 'bi bi-sun-fill';
+                    this.themeToggle.title = 'Switch to dark mode';
+                }
+            }
+            
+            updateSystemPreference() {
+                if (localStorage.getItem('theme')) return;
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                this.setTheme(prefersDark ? 'dark' : 'light');
+            }
+        }
+
+        // Query Tool Functions
+        function setQuery(sql) {
+            const textarea = document.getElementById('sql_query');
+            textarea.value = sql;
+            textarea.focus();
+            
+            // Auto-expand textarea
+            textarea.style.height = 'auto';
+            textarea.style.height = (textarea.scrollHeight) + 'px';
+            
+            // Show confirmation for dangerous queries
+            const dangerousKeywords = ['DROP', 'DELETE', 'TRUNCATE', 'ALTER TABLE'];
+            const isDangerous = dangerousKeywords.some(keyword => 
+                sql.toUpperCase().includes(keyword)
+            );
+            
+            if (isDangerous) {
+                return confirm('⚠️ WARNING: This is a potentially destructive query!\n\nAre you sure you want to execute this?');
+            }
+            return true;
+        }
+
+        // Auto-expand textarea
+        const textarea = document.getElementById('sql_query');
+        if (textarea) {
+            textarea.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = (this.scrollHeight) + 'px';
+            });
+            
+            // Initial height adjustment
+            setTimeout(() => {
+                textarea.style.height = 'auto';
+                textarea.style.height = (textarea.scrollHeight) + 'px';
+            }, 100);
+        }
+
+        // Form submission confirmation
+        const form = document.querySelector('form');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                const query = document.getElementById('sql_query').value.toUpperCase();
+                const dangerous = ['DROP', 'DELETE', 'TRUNCATE', 'ALTER TABLE'];
+                
+                if (dangerous.some(keyword => query.includes(keyword))) {
+                    if (!confirm('⚠️ DANGER: This query may modify or delete data!\n\nAre you absolutely sure?')) {
+                        e.preventDefault();
+                        return false;
+                    }
+                }
+            });
+        }
+
+        // Update server time every second
+        function updateServerTime() {
+            const now = new Date();
+            const timeString = now.toLocaleString('en-US', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            
+            const timeElement = document.getElementById('serverTime');
+            if (timeElement) {
+                timeElement.textContent = timeString;
+            }
+        }
+
+        // Initialize everything when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            new ThemeManager();
+            updateServerTime();
+            setInterval(updateServerTime, 1000);
+        });
+    </script>
+</body>
+</html>

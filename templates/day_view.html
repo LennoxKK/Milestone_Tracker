@@ -1,0 +1,411 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+:root {
+    --jazzberry-jam: #b40d5b;
+    --razzmatazz: #f1127a;
+    --jacaranda: #2a0315;
+    --hopbush: #ce5d92;
+    --disco: #7d1747;
+    --pale-slate: #cec5c9;
+    --persian-pink: #f485ba;
+    --rouge: #a23e6c;
+    --tawny-port: #5c243e;
+}
+
+.badge-status-complete {
+    background-color: var(--hopbush);
+    color: white;
+}
+
+.badge-status-late {
+    background-color: rgba(180, 13, 91, 0.15);
+    color: var(--jazzberry-jam);
+    border: 1px solid var(--jazzberry-jam);
+    animation: pulse 2s infinite;
+}
+
+.badge-status-pending {
+    background-color: rgba(206, 197, 201, 0.3);
+    color: var(--tawny-port);
+    border: 1px solid var(--pale-slate);
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+.badge-paper {
+    background-color: rgba(244, 133, 186, 0.15);
+    color: var(--rouge);
+    border: 1px solid var(--persian-pink);
+}
+
+.badge-study {
+    background-color: rgba(206, 93, 146, 0.15);
+    color: var(--disco);
+    border: 1px solid var(--hopbush);
+}
+
+.btn-primary-custom {
+    background: linear-gradient(135deg, var(--razzmatazz) 0%, var(--jazzberry-jam) 100%);
+    border: none;
+    color: white;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-primary-custom:hover {
+    background: linear-gradient(135deg, var(--jazzberry-jam) 0%, var(--disco) 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(180, 13, 91, 0.3);
+    color: white;
+}
+
+.btn-outline-custom {
+    border-color: var(--hopbush);
+    color: var(--disco);
+}
+
+.btn-outline-custom:hover {
+    background-color: var(--hopbush);
+    border-color: var(--hopbush);
+    color: white;
+}
+
+.card-custom {
+    border: none;
+    box-shadow: 0 2px 8px rgba(42, 3, 21, 0.08);
+}
+
+.text-primary-custom {
+    color: var(--jazzberry-jam);
+}
+
+.text-secondary-custom {
+    color: var(--tawny-port);
+}
+
+.row-completed {
+    background-color: rgba(206, 93, 146, 0.08);
+}
+
+.row-late {
+    background-color: rgba(180, 13, 91, 0.05);
+}
+</style>
+
+<div class="row mb-4">
+    <div class="col">
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="p-3 rounded-3" style="background: linear-gradient(135deg, var(--persian-pink) 0%, var(--hopbush) 100%);">
+                <i class="bi bi-calendar-day fs-2 text-white"></i>
+            </div>
+            <div>
+                <h1 class="mb-1 fw-bold text-secondary-custom">
+                    Day {{ day.day_number }}
+                </h1>
+                <p class="text-muted mb-0">
+                    {{ day.date.strftime('%B %d, %Y') if day.date else 'No date specified' }}
+                    <span class="ms-3">
+                        <i class="bi bi-circle-fill text-{% if day_status == 'complete' %}success{% elif day_status == 'late' %}danger{% elif day_status == 'inprogress' %}warning{% else %}secondary{% endif %} me-1"></i>
+                        {{ day_status|title }}
+                    </span>
+                </p>
+            </div>
+        </div>
+        
+        <div class="d-flex flex-wrap gap-3">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-list-task me-2 text-primary-custom"></i>
+                <span class="text-muted">Total milestones:</span>
+                <span class="fw-semibold ms-2 text-secondary-custom">{{ milestones|length }}</span>
+            </div>
+            <div class="d-flex align-items-center">
+                <i class="bi bi-check-circle me-2 text-primary-custom"></i>
+                <span class="text-muted">Completed:</span>
+                <span class="fw-semibold ms-2 text-secondary-custom">{{ milestones|selectattr('completed')|list|length }}</span>
+            </div>
+            <div class="d-flex align-items-center">
+                <i class="bi bi-exclamation-triangle me-2 text-primary-custom"></i>
+                <span class="text-muted">Late:</span>
+                <span class="fw-semibold ms-2 text-secondary-custom">{{ milestones|selectattr('is_late')|list|length }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-auto">
+        <a href="{{ url_for('milestone.index') }}" class="btn btn-outline-custom mb-2">
+            <i class="bi bi-arrow-left me-1"></i> Back to All Days
+        </a>
+        <a href="{{ url_for('milestone.add_milestone') }}" class="btn btn-primary-custom mb-2">
+            <i class="bi bi-plus-circle me-1"></i> Add Milestone
+        </a>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card card-custom h-100 text-center">
+            <div class="card-body">
+                <h2 class="fw-bold text-secondary-custom mb-0">{{ milestones|length }}</h2>
+                <p class="text-muted mb-0">Total Milestones</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card card-custom h-100 text-center">
+            <div class="card-body">
+                <h2 class="fw-bold" style="color: var(--hopbush);">{{ milestones|selectattr('completed')|list|length }}</h2>
+                <p class="text-muted mb-0">Completed</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card card-custom h-100 text-center">
+            <div class="card-body">
+                <h2 class="fw-bold text-primary-custom">{{ milestones|selectattr('category', 'equalto', 'paper')|list|length }}</h2>
+                <p class="text-muted mb-0">Paper Tasks</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card card-custom h-100 text-center">
+            <div class="card-body">
+                <h2 class="fw-bold" style="color: var(--disco);">{{ milestones|selectattr('category', 'equalto', 'study')|list|length }}</h2>
+                <p class="text-muted mb-0">Study Tasks</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Milestones List -->
+<div class="card card-custom">
+    <div class="card-body p-0">
+        {% if milestones %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead style="background-color: rgba(206, 197, 201, 0.1);">
+                    <tr>
+                        <th scope="col" class="ps-4 py-3 border-0 text-secondary-custom" style="width: 120px;">Status</th>
+                        <th scope="col" class="py-3 border-0 text-secondary-custom">Milestone</th>
+                        <th scope="col" class="py-3 border-0 text-secondary-custom" style="width: 100px;">Category</th>
+                        <th scope="col" class="py-3 border-0 text-secondary-custom" style="width: 150px;">Target</th>
+                        <th scope="col" class="py-3 border-0 text-secondary-custom" style="width: 150px;">Deadline</th>
+                        <th scope="col" class="py-3 pe-4 border-0 text-secondary-custom" style="width: 200px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for milestone in milestones %}
+                    <tr class="
+                        {% if milestone.archived %}table-secondary
+                        {% elif milestone.completed %}row-completed
+                        {% elif milestone.is_late() %}row-late
+                        {% endif %}
+                    ">
+                        <td class="ps-4 py-3">
+                            {% if milestone.archived %}
+                            <span class="badge bg-secondary">Archived</span>
+                            {% elif milestone.completed %}
+                            <span class="badge badge-status-complete px-3 py-2">
+                                <i class="bi bi-check-lg me-1"></i>Complete
+                            </span>
+                            {% elif milestone.is_late() %}
+                            <span class="badge badge-status-late px-3 py-2">
+                                <i class="bi bi-exclamation-triangle me-1"></i>Late
+                            </span>
+                            {% else %}
+                            <span class="badge badge-status-pending px-3 py-2">
+                                <i class="bi bi-hourglass-split me-1"></i>Pending
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3">
+                            <div class="d-flex align-items-start gap-2">
+                                {% if milestone.completed %}
+                                <i class="bi bi-check-circle-fill fs-5 mt-1" style="color: var(--hopbush);"></i>
+                                {% elif milestone.is_late() %}
+                                <i class="bi bi-exclamation-circle-fill fs-5 mt-1" style="color: var(--jazzberry-jam);"></i>
+                                {% else %}
+                                <i class="bi bi-circle text-secondary fs-5 mt-1"></i>
+                                {% endif %}
+                                <div>
+                                    <div class="fw-semibold {% if milestone.completed %}text-decoration-line-through text-muted{% else %}text-secondary-custom{% endif %}">
+                                        {{ milestone.title }}
+                                    </div>
+                                    {% if milestone.description %}
+                                    <small class="text-muted">{{ milestone.description }}</small>
+                                    {% endif %}
+                                    {% if milestone.specific_goals %}
+                                    <div class="mt-1">
+                                        <small class="badge bg-light text-dark border">
+                                            <i class="bi bi-list-check me-1"></i>Has specific goals
+                                        </small>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-3">
+                            {% if milestone.category == 'paper' %}
+                            <span class="badge badge-paper px-3 py-2">
+                                <i class="bi bi-file-text me-1"></i>Paper
+                            </span>
+                            {% else %}
+                            <span class="badge badge-study px-3 py-2">
+                                <i class="bi bi-book me-1"></i>Study
+                            </span>
+                            {% if milestone.subject %}
+                            <div class="mt-1">
+                                <small class="text-muted">{{ milestone.subject|replace('_', ' ')|title }}</small>
+                            </div>
+                            {% endif %}
+                            {% endif %}
+                        </td>
+                        <td class="py-3">
+                            {{ milestone.target or '-' }}
+                        </td>
+                        <td class="py-3">
+                            {% if milestone.deadline %}
+                            <div class="deadline-info">
+                                <div class="text-secondary-custom">
+                                    <i class="bi bi-calendar3 me-1"></i>{{ milestone.deadline.strftime('%b %d, %Y') }}
+                                </div>
+                                <small class="time-remaining" data-deadline="{{ milestone.deadline.isoformat() }}" data-completed="{{ milestone.completed|string|lower }}">
+                                    <i class="bi bi-clock-history me-1"></i><span class="time-text">Calculating...</span>
+                                </small>
+                            </div>
+                            {% if milestone.completed and milestone.completed_date %}
+                            <small class="text-muted d-block">
+                                Completed: {{ milestone.completed_date.strftime('%b %d, %Y') }}
+                            </small>
+                            {% endif %}
+                            {% else %}
+                            <small class="text-muted">No deadline</small>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 pe-4">
+                            <!-- Keeping the original action structure -->
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('milestone.edit_milestone', id=milestone.id) }}" 
+                                   class="btn btn-outline-secondary" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{{ url_for('milestone.complete_milestone', id=milestone.id) }}" 
+                                   class="btn {% if milestone.completed %}btn-warning{% else %}btn-success{% endif %}"
+                                   title="{% if milestone.completed %}Mark as incomplete{% else %}Mark as complete{% endif %}">
+                                    {% if milestone.completed %}
+                                    <i class="bi bi-x-circle"></i>
+                                    {% else %}
+                                    <i class="bi bi-check"></i>
+                                    {% endif %}
+                                </a>
+                                <a href="{{ url_for('milestone.archive_milestone', id=milestone.id) }}" 
+                                   class="btn {% if milestone.archived %}btn-info{% else %}btn-outline-info{% endif %}"
+                                   title="{% if milestone.archived %}Unarchive{% else %}Archive{% endif %}">
+                                    <i class="bi bi-archive"></i>
+                                </a>
+                                <a href="{{ url_for('milestone.delete_milestone', id=milestone.id) }}" 
+                                   class="btn btn-outline-danger"
+                                   onclick="return confirm('Delete this milestone?')"
+                                   title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+            <h4 class="text-muted mt-3 mb-2">No active milestones for Day {{ day.day_number }}</h4>
+            <p class="text-muted mb-4">All milestones might be archived or there are no milestones for this day.</p>
+            <div class="d-flex justify-content-center gap-2">
+                <a href="{{ url_for('milestone.add_milestone') }}" class="btn btn-primary-custom">
+                    <i class="bi bi-plus-circle me-1"></i> Add New Milestone
+                </a>
+                <a href="{{ url_for('milestone.archive_view') }}" class="btn btn-outline-custom">
+                    <i class="bi bi-archive me-1"></i> View Archived
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Calculate and update time remaining
+    function updateTimeRemaining() {
+        const timeElements = document.querySelectorAll('.time-remaining');
+        const now = new Date();
+        
+        timeElements.forEach(el => {
+            const deadlineStr = el.dataset.deadline;
+            const isCompleted = el.dataset.completed === 'true';
+            const textSpan = el.querySelector('.time-text');
+            
+            if (isCompleted) {
+                textSpan.textContent = 'Completed';
+                textSpan.style.color = 'var(--hopbush)';
+                return;
+            }
+            
+            // Parse the deadline and set to end of day (11:59:59 PM)
+            const deadline = new Date(deadlineStr);
+            deadline.setHours(23, 59, 59, 999);
+            
+            const diff = deadline - now;
+            
+            // Calculate time components
+            const totalDays = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            
+            if (diff < 0) {
+                // Calculate overdue time
+                const absDiff = Math.abs(diff);
+                const overdueDays = Math.floor(absDiff / (1000 * 60 * 60 * 24));
+                
+                if (overdueDays > 0) {
+                    textSpan.innerHTML = `<strong>Overdue by ${overdueDays} day${overdueDays !== 1 ? 's' : ''}</strong>`;
+                } else {
+                    textSpan.innerHTML = `<strong>Overdue by ${hours}h</strong>`;
+                }
+                textSpan.style.color = 'var(--jazzberry-jam)';
+            } else if (totalDays === 0) {
+                // Due today - show countdown
+                if (hours > 0) {
+                    textSpan.innerHTML = `<strong>Today (${hours}h ${minutes}m remaining)</strong>`;
+                } else if (minutes > 0) {
+                    textSpan.innerHTML = `<strong>Today (${minutes}m remaining)</strong>`;
+                } else {
+                    textSpan.innerHTML = `<strong>Due today!</strong>`;
+                }
+                textSpan.style.color = 'var(--razzmatazz)';
+            } else if (totalDays === 1) {
+                textSpan.innerHTML = `<strong>Tomorrow</strong>`;
+                textSpan.style.color = 'var(--rouge)';
+            } else if (totalDays <= 7) {
+                textSpan.innerHTML = `<strong>${totalDays} days</strong>`;
+                textSpan.style.color = 'var(--disco)';
+            } else {
+                textSpan.innerHTML = `<strong>${totalDays} days</strong>`;
+                textSpan.style.color = 'var(--tawny-port)';
+            }
+        });
+    }
+    
+    // Update immediately and every minute
+    updateTimeRemaining();
+    setInterval(updateTimeRemaining, 60000);
+});
+</script>
+{% endblock %}

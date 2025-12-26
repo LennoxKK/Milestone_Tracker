@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card">
+            <div class="card-header">
+                <h4><i class="bi bi-terminal"></i> Raw SQL Query Tool</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>Warning:</strong> This tool allows direct SQL execution. Use with caution!
+                    <br>Only run queries you understand. Avoid DROP or DELETE without WHERE clause.
+                </div>
+                
+                <!-- FIX: Added action attribute to form -->
+                <form method="POST" action="{{ url_for('debug_query') }}">
+                    <div class="mb-3">
+                        <label class="form-label">SQL Query</label>
+                        <textarea class="form-control" name="sql_query" rows="5" 
+                                  placeholder="SELECT * FROM milestone WHERE day_number = 1">{{ query if query else '' }}</textarea>
+                        <div class="form-text">
+                            Examples: 
+                            <code>SELECT * FROM milestone</code> |
+                            <code>UPDATE milestone SET completed = 1 WHERE id = 1</code> |
+                            <code>DELETE FROM milestone WHERE archived = 1</code>
+                        </div>
+                    </div>
+                    
+                    <div class="text-end">
+                        <a href="{{ url_for('debug_database') }}" class="btn btn-secondary">Back</a>
+                        <button type="submit" class="btn btn-primary">Execute Query</button>
+                    </div>
+                </form>
+                
+                {% if error %}
+                <div class="alert alert-danger mt-3">
+                    <h5><i class="bi bi-x-circle"></i> Error</h5>
+                    <pre class="mb-0">{{ error }}</pre>
+                </div>
+                {% endif %}
+                
+                {% if results %}
+                <div class="mt-4">
+                    <h5><i class="bi bi-check-circle text-success"></i> Results</h5>
+                    
+                    {% if results.message %}
+                    <div class="alert alert-success">
+                        {{ results.message }}
+                    </div>
+                    {% else %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    {% for column in results.columns %}
+                                    <th>{{ column }}</th>
+                                    {% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in results.rows %}
+                                <tr>
+                                    {% for value in row %}
+                                    <td>
+                                        {% if value is none %}
+                                        <span class="text-muted">NULL</span>
+                                        {% else %}
+                                        {{ value }}
+                                        {% endif %}
+                                    </td>
+                                    {% endfor %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-muted">
+                        {{ results.rows|length }} row(s) returned
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5><i class="bi bi-lightbulb"></i> Common Queries</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>SELECT Queries</h6>
+                        <ul class="list-unstyled">
+                            <li><small><code>SELECT * FROM milestone LIMIT 10</code></small></li>
+                            <li><small><code>SELECT id, title, completed FROM milestone WHERE day_number = 1</code></small></li>
+                            <li><small><code>SELECT category, COUNT(*) as count FROM milestone GROUP BY category</code></small></li>
+                            <li><small><code>SELECT * FROM milestone WHERE completed = 0 AND archived = 0</code></small></li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>UPDATE/DELETE Queries</h6>
+                        <ul class="list-unstyled">
+                            <li><small><code>UPDATE milestone SET completed = 1 WHERE id = 5</code></small></li>
+                            <li><small><code>DELETE FROM milestone WHERE archived = 1</code></small></li>
+                            <li><small><code>UPDATE milestone SET day_number = day_number + 1</code></small></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,1 @@
+Restore --> python3 ./database_syn/restore_recent_backup.py

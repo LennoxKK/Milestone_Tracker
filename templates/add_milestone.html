@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+:root {
+    --jazzberry-jam: #b40d5b;
+    --razzmatazz: #f1127a;
+    --jacaranda: #2a0315;
+    --hopbush: #ce5d92;
+    --disco: #7d1747;
+    --pale-slate: #cec5c9;
+    --persian-pink: #f485ba;
+    --rouge: #a23e6c;
+    --tawny-port: #5c243e;
+}
+
+.form-control, .form-select {
+    border: 1px solid var(--pale-slate);
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    padding: 0.75rem 1rem;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--hopbush);
+    box-shadow: 0 0 0 0.25rem rgba(206, 93, 146, 0.25);
+}
+
+.card-custom {
+    border: none;
+    box-shadow: 0 2px 8px rgba(42, 3, 21, 0.08);
+    border-radius: 12px;
+    transition: box-shadow 0.3s, transform 0.3s;
+}
+
+.card-custom:hover {
+    box-shadow: 0 4px 16px rgba(42, 3, 21, 0.12);
+    transform: translateY(-2px);
+}
+
+.card-header-custom {
+    background: linear-gradient(135deg, var(--disco) 0%, var(--jazzberry-jam) 50%, var(--rouge) 100%);
+    color: white;
+    border-radius: 12px 12px 0 0 !important;
+    padding: 1.5rem;
+}
+
+.btn-primary-custom {
+    background: linear-gradient(135deg, var(--razzmatazz) 0%, var(--jazzberry-jam) 100%);
+    border: none;
+    color: white;
+    padding: 0.75rem 1.75rem;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-primary-custom:hover {
+    background: linear-gradient(135deg, var(--jazzberry-jam) 0%, var(--disco) 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(180, 13, 91, 0.3);
+    color: white;
+}
+
+.btn-secondary-custom {
+    background-color: rgba(206, 197, 201, 0.3);
+    border: 1px solid var(--pale-slate);
+    color: var(--tawny-port);
+    padding: 0.75rem 1.75rem;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-secondary-custom:hover {
+    background-color: rgba(206, 197, 201, 0.5);
+    transform: translateY(-2px);
+}
+
+.form-label {
+    color: var(--tawny-port);
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+.text-secondary-custom {
+    color: var(--tawny-port);
+}
+
+.text-primary-custom {
+    color: var(--jazzberry-jam);
+}
+
+.form-text {
+    color: var(--rouge);
+    font-size: 0.875rem;
+}
+
+.form-check-input:checked {
+    background-color: var(--hopbush);
+    border-color: var(--hopbush);
+}
+</style>
+
+<div class="row">
+    <div class="col-lg-8 offset-lg-2">
+        <div class="card card-custom">
+            <div class="card-header-custom">
+                <h4 class="mb-0 fw-semibold"><i class="bi bi-plus-circle me-2"></i>Add New Milestone</h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="mb-4">
+                        <label class="form-label">Title *</label>
+                        <input type="text" class="form-control" name="title" required 
+                               placeholder="Enter milestone title...">
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" name="description" rows="4" 
+                                  placeholder="Optional description..."></textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">Category *</label>
+                            <select class="form-select" name="category" required>
+                                <option value="">Select category...</option>
+                                {% for category in categories %}
+                                <option value="{{ category.id }}">{{ category.label }}</option>
+                                {% endfor %}
+                            </select>
+                            <small class="text-muted"><a href="{{ url_for('milestone.manage_categories') }}" target="_blank">Manage categories</a></small>
+                        </div>
+                        
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">Day Number *</label>
+                            <input type="number" class="form-control" name="day_number" min="1" max="30" value="1" required>
+                            <small class="text-muted">Day 1 = today, Day 2 = tomorrow, etc.</small>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">Subject (optional)</label>
+                            <select class="form-select" name="subject">
+                                <option value="">Select subject...</option>
+                                {% for subject in subjects %}
+                                <option value="{{ subject.id }}">{{ subject.label }}</option>
+                                {% endfor %}
+                            </select>
+                            <small class="text-muted"><a href="{{ url_for('milestone.manage_subjects') }}" target="_blank">Manage subjects</a></small>
+                        </div>
+                        
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">Target</label>
+                            <input type="text" class="form-control" name="target" 
+                                   placeholder="e.g., 20 pages per day, 2 slides per day">
+                        </div>
+                    </div>
+                    
+                    <input type="hidden" name="goals_json" id="goalsJson">
+                    
+                    <div class="mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="prefill_goals" id="prefillGoals">
+                            <label class="form-check-label" for="prefillGoals">
+                                Add specific goals (topics, resources, notes)
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-end gap-3 mt-4">
+                        <a href="{{ url_for('milestone.index') }}" class="btn btn-secondary-custom">
+                            <i class="bi bi-x-circle me-2"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary-custom">
+                            <i class="bi bi-plus-circle me-2"></i>Add Milestone
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const prefillCheckbox = document.getElementById('prefillGoals');
+    const goalsJsonInput = document.getElementById('goalsJson');
+    
+    prefillCheckbox.addEventListener('change', function() {
+        if (this.checked) {
+            goalsJsonInput.value = JSON.stringify({
+                topics: '',
+                resources: '',
+                notes: ''
+            });
+        } else {
+            goalsJsonInput.value = '';
+        }
+    });
+});
+</script>
+{% endblock %}
