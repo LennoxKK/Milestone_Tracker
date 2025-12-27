@@ -14,16 +14,153 @@
     --tawny-port: #5c243e;
 }
 
+* {
+    box-sizing: border-box;
+}
+
+/* Enhanced Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.8; transform: scale(1.02); }
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+
+/* Header Section */
+.page-header {
+    animation: fadeInUp 0.6s ease-out;
+}
+
 .gradient-header {
     background: linear-gradient(135deg, var(--disco) 0%, var(--jazzberry-jam) 50%, var(--rouge) 100%);
 }
 
-.gradient-progress {
-    background: linear-gradient(90deg, var(--razzmatazz) 0%, var(--jazzberry-jam) 100%);
-}
-
 .icon-box {
     background: linear-gradient(135deg, var(--persian-pink) 0%, var(--hopbush) 100%);
+    transition: all 0.3s ease;
+}
+
+.icon-box:hover {
+    transform: rotate(-5deg) scale(1.05);
+    box-shadow: 0 8px 20px rgba(180, 13, 91, 0.3);
+}
+
+/* Button Enhancements */
+.btn-primary-custom {
+    background: linear-gradient(135deg, var(--razzmatazz) 0%, var(--jazzberry-jam) 100%);
+    border: none;
+    color: white;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-primary-custom::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    transition: left 0.5s ease;
+}
+
+.btn-primary-custom:hover::before {
+    left: 100%;
+}
+
+.btn-primary-custom:hover {
+    background: linear-gradient(135deg, var(--jazzberry-jam) 0%, var(--disco) 100%);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(180, 13, 91, 0.4);
+    color: white;
+}
+
+.btn-primary-custom:active {
+    transform: translateY(-1px);
+}
+
+.btn-outline-secondary {
+    transition: all 0.3s ease;
+}
+
+.btn-outline-secondary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+/* Card Enhancements */
+.card-custom {
+    border: none;
+    box-shadow: 0 2px 8px rgba(42, 3, 21, 0.08);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: fadeInUp 0.6s ease-out;
+    animation-delay: 0.1s;
+    animation-fill-mode: both;
+}
+
+.card-custom:hover {
+    box-shadow: 0 8px 24px rgba(42, 3, 21, 0.15);
+    transform: translateY(-4px);
+}
+
+/* Progress Bar Enhancements */
+.gradient-progress {
+    background: linear-gradient(90deg, var(--razzmatazz) 0%, var(--jazzberry-jam) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 2s infinite linear;
+}
+
+.progress {
+    border-radius: 12px;
+    background-color: rgba(206, 197, 201, 0.2);
+    overflow: hidden;
+}
+
+.progress-bar {
+    border-radius: 12px;
+    transition: width 0.6s ease;
+}
+
+/* Badge Enhancements */
+.badge {
+    transition: all 0.3s ease;
+    cursor: default;
+}
+
+.badge:hover {
+    transform: scale(1.05);
 }
 
 .badge-status-complete {
@@ -50,11 +187,6 @@
     border: 1px solid var(--pale-slate);
 }
 
-@keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.7; }
-}
-
 .badge-paper {
     background-color: rgba(244, 133, 186, 0.15);
     color: var(--rouge);
@@ -67,36 +199,58 @@
     border: 1px solid var(--hopbush);
 }
 
-.badge-stat {
-    font-size: 0.875rem;
-    font-weight: 500;
-}
-
-.btn-primary-custom {
-    background: linear-gradient(135deg, var(--razzmatazz) 0%, var(--jazzberry-jam) 100%);
+/* Alert Enhancements */
+.alert {
     border: none;
-    color: white;
-    transition: transform 0.2s, box-shadow 0.2s;
+    border-radius: 12px;
+    animation: slideInRight 0.5s ease-out;
 }
 
-.btn-primary-custom:hover {
-    background: linear-gradient(135deg, var(--jazzberry-jam) 0%, var(--disco) 100%);
-    transform: translateY(-2px);
+.alert-info {
+    background: linear-gradient(135deg, rgba(206, 93, 146, 0.1) 0%, rgba(244, 133, 186, 0.1) 100%);
+    border-left: 4px solid var(--hopbush);
+}
+
+/* Day Row Enhancements */
+.day-row {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: fadeInUp 0.5s ease-out;
+    animation-fill-mode: both;
+    border: 1px solid transparent;
+}
+
+.day-row:nth-child(1) { animation-delay: 0.1s; }
+.day-row:nth-child(2) { animation-delay: 0.15s; }
+.day-row:nth-child(3) { animation-delay: 0.2s; }
+.day-row:nth-child(4) { animation-delay: 0.25s; }
+.day-row:nth-child(5) { animation-delay: 0.3s; }
+
+.day-row:hover {
+    box-shadow: 0 8px 24px rgba(42, 3, 21, 0.15);
+    transform: translateY(-4px) scale(1.01);
+    border-color: var(--pale-slate);
+    background: linear-gradient(135deg, rgba(244, 133, 186, 0.03) 0%, rgba(206, 93, 146, 0.03) 100%);
+}
+
+.day-icon-small {
+    transition: all 0.3s ease;
+}
+
+.day-row:hover .day-icon-small {
+    transform: rotate(5deg) scale(1.1);
     box-shadow: 0 4px 12px rgba(180, 13, 91, 0.3);
-    color: white;
 }
 
-.card-custom {
-    border: none;
-    box-shadow: 0 2px 8px rgba(42, 3, 21, 0.08);
-    transition: box-shadow 0.3s, transform 0.3s;
+/* Empty State */
+.empty-state {
+    animation: fadeIn 0.8s ease-out;
 }
 
-.card-custom:hover {
-    box-shadow: 0 4px 16px rgba(42, 3, 21, 0.12);
-    transform: translateY(-2px);
+.empty-state i {
+    animation: pulse 3s infinite;
 }
 
+/* Text Utilities */
 .text-primary-custom {
     color: var(--jazzberry-jam);
 }
@@ -105,74 +259,141 @@
     color: var(--tawny-port);
 }
 
-.border-custom {
-    border-color: var(--pale-slate) !important;
-}
-
-.progress {
-    border-radius: 10px;
-    background-color: rgba(206, 197, 201, 0.2);
-}
-
-.progress-bar {
-    border-radius: 10px;
-}
-
-.deadline-badge {
-    font-size: 0.85rem;
-    font-weight: 500;
-    padding: 0.4rem 0.8rem;
-}
-
+/* Time Remaining Badge */
 .time-remaining {
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-}
-
-.day-header {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-}
-
-.day-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-    font-size: 1.25rem;
-}
-/* Add to existing style block */
-.day-row {
+    padding: 0.25rem 0.5rem;
+    border-radius: 8px;
+    background: rgba(206, 197, 201, 0.1);
     transition: all 0.3s ease;
 }
 
-.day-row:hover {
-    box-shadow: 0 4px 16px rgba(42, 3, 21, 0.12);
-    transform: translateY(-2px);
+.time-remaining:hover {
+    background: rgba(206, 197, 201, 0.2);
+    transform: scale(1.05);
 }
 
-.small-badge {
-    font-size: 0.75rem;
-}
-
-/* Responsive adjustments */
-@media (max-width: 991px) {
-    .day-row .row > div {
+/* Responsive Design */
+@media (max-width: 1199px) {
+    .day-row .col-lg-2,
+    .day-row .col-lg-5,
+    .day-row .col-lg-3,
+    .day-row .col-lg-2 {
         margin-bottom: 0.75rem;
     }
-    .day-row .row > div:last-child {
+    
+    .day-row .col-lg-2:last-child {
         margin-bottom: 0;
+    }
+}
+
+@media (max-width: 767px) {
+    .page-header h1 {
+        font-size: 1.5rem;
+    }
+    
+    .icon-box {
+        padding: 0.75rem !important;
+    }
+    
+    .icon-box i {
+        font-size: 1.5rem !important;
+    }
+    
+    .btn-lg {
+        font-size: 0.9rem;
+        padding: 0.5rem 1rem;
+    }
+    
+    .day-icon-small {
+        width: 40px !important;
+        height: 40px !important;
+        font-size: 1rem !important;
+    }
+    
+    .progress {
+        height: 8px !important;
+    }
+    
+    .badge {
+        font-size: 0.7rem;
+        padding: 0.3rem 0.5rem;
+    }
+    
+    .day-row {
+        padding: 1rem !important;
+    }
+}
+
+@media (max-width: 575px) {
+    .page-header .col-md-4 {
+        text-align: center !important;
+    }
+    
+    .page-header .btn {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+    
+    .page-header .btn:last-child {
+        margin-bottom: 0;
+    }
+    
+    .alert {
+        font-size: 0.85rem;
+    }
+    
+    .card-body {
+        padding: 1rem !important;
+    }
+    
+    .badge-stat {
+        font-size: 0.7rem;
+        padding: 0.4rem 0.6rem !important;
+    }
+}
+
+/* Loading State */
+@keyframes skeleton {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+
+.skeleton {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: skeleton 1.5s infinite;
+    border-radius: 8px;
+}
+
+/* Smooth Scrolling */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Focus States for Accessibility */
+.btn:focus,
+a:focus {
+    outline: 2px solid var(--hopbush);
+    outline-offset: 2px;
+}
+
+/* Print Styles */
+@media print {
+    .btn, .alert {
+        display: none;
+    }
+    
+    .day-row {
+        page-break-inside: avoid;
     }
 }
 </style>
 
 <!-- Header Section -->
-<div class="row align-items-center mb-4">
+<div class="page-header row align-items-center mb-4">
     <div class="col-md-8">
         <div class="d-flex align-items-center gap-3">
             <div class="icon-box p-3 rounded-3 shadow-sm">
@@ -193,34 +414,41 @@
         </a>
     </div>
 </div>
-<!-- Add this after the header section -->
+
+<!-- Flash Messages -->
 {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
         {% for category, message in messages %}
             <div class="alert alert-{{ 'info' if category == 'message' else category }} alert-dismissible fade show" role="alert">
-                {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-{{ 'info-circle' if category == 'info' else 'check-circle' if category == 'success' else 'exclamation-triangle' }}-fill me-2"></i>
+                    <span>{{ message }}</span>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
         {% endfor %}
     {% endif %}
 {% endwith %}
 
-<!-- Add a note about archiving policy -->
+<!-- Info Alert -->
 <div class="alert alert-info mb-4">
-    <div class="d-flex align-items-center">
-        <i class="bi bi-info-circle-fill fs-4 me-3"></i>
+    <div class="d-flex align-items-start">
+        <i class="bi bi-info-circle-fill fs-4 me-3 flex-shrink-0"></i>
         <div>
-            <strong>Note:</strong> Completed milestones are automatically archived only after their deadline has passed.
-            <br><small>You can manually archive completed milestones before their deadline.</small>
+            <strong>Archiving Policy:</strong> Completed milestones are automatically archived after their deadline passes.
+            <br><small class="text-muted">You can manually archive completed milestones before their deadline.</small>
         </div>
     </div>
 </div>
+
 <!-- Progress Overview Card -->
 <div class="card card-custom mb-4">
     <div class="card-body p-4">
-        <div class="row align-items-center">
-            <div class="col-md-8">
-                <h5 class="card-title fw-semibold mb-3 text-secondary-custom">Overall Progress</h5>
+        <div class="row align-items-center g-3">
+            <div class="col-lg-8">
+                <h5 class="card-title fw-semibold mb-3 text-secondary-custom">
+                    <i class="bi bi-graph-up me-2"></i>Overall Progress
+                </h5>
                 <div class="progress" style="height: 32px;">
                     <div class="progress-bar gradient-progress" 
                          role="progressbar" 
@@ -228,14 +456,14 @@
                          aria-valuenow="{{ progress }}" 
                          aria-valuemin="0" 
                          aria-valuemax="100">
-                        <span class="fw-semibold">{{ "%.1f"|format(progress) }}%</span>
+                        <span class="fw-semibold fs-6">{{ "%.1f"|format(progress) }}%</span>
                     </div>
                 </div>
             </div>
-            <div class="col-md-4 mt-3 mt-md-0">
-                <div class="d-flex flex-wrap gap-2 justify-content-md-end">
+            <div class="col-lg-4 mt-3 mt-lg-0">
+                <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
                     <span class="badge badge-stat badge-status-complete" style="padding: 0.5rem 0.75rem;">
-                        <i class="bi bi-check-circle me-1"></i>{{ completed }} Completed
+                        <i class="bi bi-check-circle me-1"></i>{{ completed }} Complete
                     </span>
                     <span class="badge badge-stat badge-status-pending" style="padding: 0.5rem 0.75rem;">
                         <i class="bi bi-list-task me-1"></i>{{ total - completed }} Pending
@@ -250,16 +478,15 @@
 </div>
 
 <!-- Days Overview -->
-<!-- Days Overview -->
 {% if day_summaries %}
 <div class="day-rows-container">
     {% for day in day_summaries %}
-    <div class="day-row mb-3 p-3 rounded-3 bg-white shadow-sm border border-custom">
+    <div class="day-row mb-3 p-3 rounded-3 bg-white shadow-sm">
         <div class="row align-items-center g-3">
             <!-- Day Info -->
-            <div class="col-lg-2">
+            <div class="col-lg-2 col-md-3">
                 <div class="d-flex align-items-center gap-3">
-                    <div class="day-icon-small d-flex align-items-center justify-content-center rounded-2 text-white fw-bold" 
+                    <div class="day-icon-small d-flex align-items-center justify-content-center rounded-3 text-white fw-bold shadow-sm" 
                          style="width: 48px; height: 48px; background: linear-gradient(135deg, var(--persian-pink) 0%, var(--hopbush) 100%);">
                         {{ day.day_number }}
                     </div>
@@ -271,9 +498,9 @@
             </div>
             
             <!-- Status & Progress -->
-            <div class="col-lg-5">
+            <div class="col-lg-5 col-md-9">
                 <div class="d-flex align-items-center gap-3">
-                    <span class="badge badge-status-{{ day.status }}">
+                    <span class="badge badge-status-{{ day.status }} flex-shrink-0">
                         {% if day.status == 'complete' %}
                         <i class="bi bi-check-circle me-1"></i>Complete
                         {% elif day.status == 'inprogress' %}
@@ -285,51 +512,53 @@
                         {% endif %}
                     </span>
                     <div class="flex-grow-1">
-                        <div class="progress" style="height: 10px;">
+                        <div class="progress" style="height: 12px;">
                             <div class="progress-bar gradient-progress" 
                                  role="progressbar" 
                                  style="width: {{ day.progress }}%;"
                                  aria-valuenow="{{ day.progress }}" 
                                  aria-valuemin="0" 
-                                 aria-valuemax="100">
+                                 aria-valuemax="100"
+                                 title="{{ '%.0f'|format(day.progress) }}% complete">
                             </div>
                         </div>
                     </div>
-                    <span class="fw-bold text-primary-custom">{{ "%.0f"|format(day.progress) }}%</span>
+                    <span class="fw-bold text-primary-custom flex-shrink-0">{{ "%.0f"|format(day.progress) }}%</span>
                 </div>
             </div>
             
             <!-- Stats -->
-            <div class="col-lg-3">
+            <div class="col-lg-3 col-md-8">
                 <div class="d-flex flex-wrap gap-2">
-                    <span class="badge badge-paper px-2 py-1 small-badge" title="Paper milestones">
-                        <i class="bi bi-file-text"></i> {{ day.paper_count }}
+                    <span class="badge badge-paper px-2 py-1" title="Paper milestones">
+                        <i class="bi bi-file-text me-1"></i>{{ day.paper_count }}
                     </span>
-                    <span class="badge badge-study px-2 py-1 small-badge" title="Study milestones">
-                        <i class="bi bi-book"></i> {{ day.study_count }}
+                    <span class="badge badge-study px-2 py-1" title="Study milestones">
+                        <i class="bi bi-book me-1"></i>{{ day.study_count }}
                     </span>
-                    <span class="badge badge-status-complete px-2 py-1 small-badge" title="Completed">
-                        {{ day.completed_milestones }}/{{ day.total_milestones }}
+                    <span class="badge badge-status-complete px-2 py-1" title="Completed / Total">
+                        <i class="bi bi-check-all me-1"></i>{{ day.completed_milestones }}/{{ day.total_milestones }}
                     </span>
                     {% if day.late_milestones > 0 %}
-                    <span class="badge badge-status-late px-2 py-1 small-badge" title="Late">
-                        <i class="bi bi-exclamation-triangle"></i> {{ day.late_milestones }}
+                    <span class="badge badge-status-late px-2 py-1" title="Late milestones">
+                        <i class="bi bi-exclamation-triangle me-1"></i>{{ day.late_milestones }}
                     </span>
                     {% endif %}
                 </div>
             </div>
             
             <!-- Deadline & Action -->
-            <div class="col-lg-2">
-                <div class="d-flex align-items-center justify-content-lg-end gap-2">
+            <div class="col-lg-2 col-md-4">
+                <div class="d-flex align-items-center justify-content-lg-end gap-2 flex-wrap">
                     {% if day.closest_deadline %}
-                    <small class="time-remaining text-nowrap small" data-deadline="{{ day.closest_deadline.isoformat() }}">
+                    <small class="time-remaining text-nowrap" data-deadline="{{ day.closest_deadline.isoformat() }}">
+                        <i class="bi bi-clock me-1"></i>
                         <span class="time-text">...</span>
                     </small>
                     {% endif %}
                     <a href="{{ url_for('milestone.day_view', day_number=day.day_number) }}" 
                        class="btn btn-sm btn-primary-custom">
-                        <i class="bi bi-arrow-right-circle"></i> View
+                        <i class="bi bi-arrow-right-circle me-1"></i>View
                     </a>
                 </div>
             </div>
@@ -338,23 +567,31 @@
     {% endfor %}
 </div>
 {% else %}
-<div class="text-center py-5">
-    <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
-    <h4 class="text-muted mt-3 mb-2">No days with milestones yet</h4>
-    <p class="text-muted mb-4">Start by adding some milestones to your days</p>
-    <a href="{{ url_for('milestone.add_milestone') }}" class="btn btn-primary-custom">
+<div class="empty-state text-center py-5">
+    <i class="bi bi-inbox text-muted" style="font-size: 4rem;"></i>
+    <h4 class="text-muted mt-4 mb-2">No Milestones Yet</h4>
+    <p class="text-muted mb-4">Start tracking your progress by adding your first milestone</p>
+    <a href="{{ url_for('milestone.add_milestone') }}" class="btn btn-primary-custom btn-lg">
         <i class="bi bi-plus-circle me-2"></i>Add First Milestone
     </a>
 </div>
 {% endif %}
-
 
 {% endblock %}
 
 {% block scripts %}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Calculate and update time remaining for day deadlines
+    // Auto-dismiss alerts after 5 seconds
+    const alerts = document.querySelectorAll('.alert-dismissible');
+    alerts.forEach(alert => {
+        setTimeout(() => {
+            const bsAlert = new bootstrap.Alert(alert);
+            bsAlert.close();
+        }, 5000);
+    });
+    
+    // Calculate and update time remaining
     function updateTimeRemaining() {
         const timeElements = document.querySelectorAll('.time-remaining');
         const now = new Date();
@@ -363,60 +600,77 @@ document.addEventListener('DOMContentLoaded', function() {
             const deadlineStr = el.dataset.deadline;
             const textSpan = el.querySelector('.time-text');
             
-            // Parse the deadline and set to end of day (11:59:59 PM)
+            if (!deadlineStr || !textSpan) return;
+            
             const deadline = new Date(deadlineStr);
             deadline.setHours(23, 59, 59, 999);
             
             const diff = deadline - now;
-            
-            // Calculate time components
             const totalDays = Math.floor(diff / (1000 * 60 * 60 * 24));
             const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
             const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
             const seconds = Math.floor((diff % (1000 * 60)) / 1000);
             
+            let displayText = '';
+            let colorClass = '';
+            
             if (diff < 0) {
-                // Calculate overdue time
                 const absDiff = Math.abs(diff);
                 const overdueDays = Math.floor(absDiff / (1000 * 60 * 60 * 24));
                 
                 if (overdueDays > 0) {
-                    textSpan.innerHTML = `<strong>Overdue by ${overdueDays} day${overdueDays !== 1 ? 's' : ''}</strong>`;
+                    displayText = `<strong>Overdue ${overdueDays}d</strong>`;
                 } else {
-                    textSpan.innerHTML = `<strong>Overdue</strong>`;
+                    displayText = `<strong>Overdue</strong>`;
                 }
-                textSpan.style.color = 'var(--jazzberry-jam)';
+                el.style.background = 'rgba(180, 13, 91, 0.1)';
                 el.style.color = 'var(--jazzberry-jam)';
             } else if (totalDays === 0) {
-                // Due today
                 if (hours > 0) {
-                    textSpan.innerHTML = `<strong>Today (${hours}h ${minutes}m)</strong>`;
+                    displayText = `<strong>${hours}h ${minutes}m</strong>`;
                 } else if (minutes > 0) {
-                    textSpan.innerHTML = `<strong>Today (${minutes}m ${seconds}s)</strong>`;
+                    displayText = `<strong>${minutes}m</strong>`;
                 } else {
-                    textSpan.innerHTML = `<strong>Today (${seconds}s!)</strong>`;
+                    displayText = `<strong>${seconds}s!</strong>`;
                 }
-                textSpan.style.color = 'var(--razzmatazz)';
+                el.style.background = 'rgba(241, 18, 122, 0.1)';
                 el.style.color = 'var(--razzmatazz)';
             } else if (totalDays === 1) {
-                textSpan.innerHTML = `<strong>Tomorrow</strong>`;
-                textSpan.style.color = 'var(--rouge)';
+                displayText = `<strong>Tomorrow</strong>`;
+                el.style.background = 'rgba(162, 62, 108, 0.1)';
                 el.style.color = 'var(--rouge)';
             } else if (totalDays <= 7) {
-                textSpan.innerHTML = `<strong>${totalDays} days</strong>`;
-                textSpan.style.color = 'var(--disco)';
+                displayText = `<strong>${totalDays} days</strong>`;
+                el.style.background = 'rgba(125, 23, 71, 0.1)';
                 el.style.color = 'var(--disco)';
             } else {
-                textSpan.innerHTML = `<strong>${totalDays} days</strong>`;
-                textSpan.style.color = 'var(--tawny-port)';
+                displayText = `<strong>${totalDays} days</strong>`;
+                el.style.background = 'rgba(206, 197, 201, 0.15)';
                 el.style.color = 'var(--tawny-port)';
             }
+            
+            textSpan.innerHTML = displayText;
         });
     }
     
-    // Update immediately and every minute for real-time updates
+    // Update immediately and every minute
     updateTimeRemaining();
-    setInterval(updateTimeRemaining, 60000); // Update every minute
+    setInterval(updateTimeRemaining, 60000);
+    
+    // Add hover effect to progress bars
+    const progressBars = document.querySelectorAll('.progress-bar');
+    progressBars.forEach(bar => {
+        bar.parentElement.addEventListener('mouseenter', function() {
+            const value = bar.getAttribute('aria-valuenow');
+            bar.innerHTML = `<span class="fw-semibold">${parseFloat(value).toFixed(0)}%</span>`;
+        });
+        
+        bar.parentElement.addEventListener('mouseleave', function() {
+            if (bar.offsetHeight < 20) {
+                bar.innerHTML = '';
+            }
+        });
+    });
 });
 </script>
 {% endblock %}

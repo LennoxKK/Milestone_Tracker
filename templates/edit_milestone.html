@@ -161,6 +161,18 @@
                             <input type="text" class="form-control" name="target" value="{{ milestone.target }}">
                         </div>
                     </div>
+                    <div class="row">
+                        
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">Deadline</label>
+                            {% if milestone.deadline %}
+                            <input type="date" class="form-control" name="deadline" value="{{ milestone.deadline.strftime('%Y-%m-%d') if milestone.deadline else '' }}">
+                            {% else %}
+                            <input type="date" class="form-control" name="deadline" value="">
+                            {% endif %}
+                            <small class="text-muted">Defaults to day date if not specified</small>
+                        </div>
+                    </div>
                     
                     {% if milestone.specific_goals %}
                     <div class="mb-4">

@@ -159,6 +159,14 @@
                                    placeholder="e.g., 20 pages per day, 2 slides per day">
                         </div>
                     </div>
+                    <div class="row">
+                        
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">Deadline (optional)</label>
+                            <input type="date" class="form-control" name="deadline" value="{{ default_deadline }}">
+                            <small class="text-muted">Defaults to day date if not specified</small>
+                        </div>
+                    </div>
                     
                     <input type="hidden" name="goals_json" id="goalsJson">
                     

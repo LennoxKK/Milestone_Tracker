@@ -1,0 +1,205 @@
+```html
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+:root {
+    --jazzberry-jam: #b40d5b;
+    --razzmatazz: #f1127a;
+    --jacaranda: #2a0315;
+    --hopbush: #ce5d92;
+    --disco: #7d1747;
+    --pale-slate: #cec5c9;
+    --persian-pink: #f485ba;
+    --rouge: #a23e6c;
+    --tawny-port: #5c243e;
+}
+
+.card-custom {
+    border: none;
+    box-shadow: 0 2px 8px rgba(42, 3, 21, 0.08);
+    border-radius: 12px;
+    transition: box-shadow 0.3s, transform 0.3s;
+}
+
+.card-custom:hover {
+    box-shadow: 0 4px 16px rgba(42, 3, 21, 0.12);
+    transform: translateY(-2px);
+}
+
+.card-header-custom {
+    background: linear-gradient(135deg, var(--disco) 0%, var(--jazzberry-jam) 50%, var(--rouge) 100%);
+    color: white;
+    border-radius: 12px 12px 0 0 !important;
+    padding: 1.5rem;
+}
+
+.btn-primary-custom {
+    background: linear-gradient(135deg, var(--razzmatazz) 0%, var(--jazzberry-jam) 100%);
+    border: none;
+    color: white;
+    padding: 0.5rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-primary-custom:hover {
+    background: linear-gradient(135deg, var(--jazzberry-jam) 0%, var(--disco) 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(180, 13, 91, 0.3);
+    color: white;
+}
+
+.btn-secondary-custom {
+    background-color: rgba(206, 197, 201, 0.3);
+    border: 1px solid var(--pale-slate);
+    color: var(--tawny-port);
+    padding: 0.5rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-secondary-custom:hover {
+    background-color: rgba(206, 197, 201, 0.5);
+    transform: translateY(-2px);
+}
+
+.form-control {
+    border: 1px solid var(--pale-slate);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus {
+    border-color: var(--hopbush);
+    box-shadow: 0 0 0 0.25rem rgba(206, 93, 146, 0.25);
+}
+
+.text-secondary-custom {
+    color: var(--tawny-port);
+}
+
+.list-group-item {
+    border: 1px solid var(--pale-slate);
+    border-radius: 8px;
+    margin-bottom: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.list-group-item:hover {
+    box-shadow: 0 2px 8px rgba(42, 3, 21, 0.08);
+    transform: translateY(-1px);
+}
+
+.btn-outline-danger {
+    border: 1px solid var(--jazzberry-jam);
+    color: var(--jazzberry-jam);
+    background: transparent;
+    transition: all 0.3s ease;
+}
+
+.btn-outline-danger:hover {
+    background-color: var(--jazzberry-jam);
+    color: white;
+}
+
+.btn-outline-success {
+    border: 1px solid var(--hopbush);
+    color: var(--hopbush);
+    background: transparent;
+    transition: all 0.3s ease;
+}
+
+.btn-outline-success:hover {
+    background-color: var(--hopbush);
+    color: white;
+}
+</style>
+
+<div class="row">
+    <div class="col-lg-8 offset-lg-2">
+        <div class="card card-custom">
+            <div class="card-header-custom">
+                <div class="d-flex align-items-center gap-3">
+                    <i class="bi bi-tags fs-2 text-white"></i>
+                    <div>
+                        <h4 class="mb-0 fw-semibold">Manage Categories</h4>
+                        <small class="opacity-75">Add and manage milestone categories</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-body p-4">
+                <!-- Add New Category Form -->
+                <form method="POST" action="{{ url_for('milestone.add_category') }}" class="mb-5">
+                    <h5 class="text-secondary-custom mb-3">Add New Category</h5>
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <label class="form-label">Internal Name *</label>
+                            <input type="text" class="form-control" name="name" 
+                                   placeholder="e.g., research" required>
+                            <small class="text-muted">Lowercase, underscores for spaces</small>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label">Display Label *</label>
+                            <input type="text" class="form-control" name="label" 
+                                   placeholder="e.g., Research Project" required>
+                            <small class="text-muted">What users will see</small>
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary-custom w-100">
+                                <i class="bi bi-plus-circle me-2"></i>Add
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Current Categories List -->
+                <h5 class="text-secondary-custom mb-3">Current Categories</h5>
+                
+                {% if categories %}
+                <div class="list-group list-group-flush">
+                    {% for category in categories %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center p-3">
+                        <div>
+                            <div class="fw-semibold text-dark">{{ category.label }}</div>
+                            <small class="text-muted">Internal name: {{ category.name }}</small>
+                            <div class="mt-1">
+                                <span class="badge badge-sm {% if category.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                                    {{ 'Active' if category.is_active else 'Inactive' }}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <a href="{{ url_for('milestone.toggle_category', id=category.id) }}" 
+                               class="btn btn-sm {% if category.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}"
+                               onclick="return confirm('{% if category.is_active %}Deactivate{% else %}Activate{% endif %} this category?')">
+                                <i class="bi bi-power me-1"></i>
+                                {{ 'Deactivate' if category.is_active else 'Activate' }}
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-inbox text-muted" style="font-size: 2rem;"></i>
+                    <p class="text-muted mt-3">No categories yet. Add your first one above.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Back Button -->
+        <div class="mt-4 text-center">
+            <a href="{{ url_for('milestone.index') }}" class="btn btn-secondary-custom">
+                <i class="bi bi-arrow-left-circle me-2"></i>Back to Milestones
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

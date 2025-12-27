@@ -180,13 +180,29 @@ def add_milestone():
         
         specific_goals = request.form.get('goals_json') or None
         
+        # Get deadline from form or default to day.date
+        deadline_str = request.form.get('deadline')
+        if deadline_str:
+            try:
+                deadline = datetime.strptime(deadline_str, '%Y-%m-%d')
+                # Ensure deadline is a datetime with time component
+                if deadline.time() == datetime.min.time():
+                    deadline = deadline
+                else:
+                    deadline = datetime.combine(deadline.date(), datetime.min.time())
+            except ValueError:
+                deadline = day.date
+                flash('Invalid deadline format. Using day date as default.', 'warning')
+        else:
+            deadline = day.date
+        
         milestone = Milestone(
             title=title,
             description=description,
             category_id=category_id,
             subject_id=subject_id,
             target=target,
-            deadline=day.date,
+            deadline=deadline,
             day_id=day.id,
             day_number=day_number,
             specific_goals=specific_goals
@@ -200,7 +216,15 @@ def add_milestone():
     days = Day.query.order_by(Day.day_number).all()
     categories = MilestoneController.get_active_categories()
     subjects = MilestoneController.get_active_subjects()
-    return render_template('add_milestone.html', days=days, categories=categories, subjects=subjects)
+    
+    # Calculate default deadline (tomorrow as example)
+    default_deadline = (datetime.utcnow() + timedelta(days=1)).strftime('%Y-%m-%d')
+    
+    return render_template('add_milestone.html', 
+                         days=days, 
+                         categories=categories, 
+                         subjects=subjects,
+                         default_deadline=default_deadline)
 
 @milestone_bp.route('/edit/<int:id>', methods=['GET', 'POST'])
 def edit_milestone(id):
@@ -217,13 +241,26 @@ def edit_milestone(id):
         
         milestone.target = request.form.get('target', '')
         
+        # Handle day number change
         new_day_number = int(request.form['day_number'])
         if milestone.day_number != new_day_number:
             milestone.day_number = new_day_number
             day = Day.query.filter_by(day_number=new_day_number).first()
             if day:
                 milestone.day_id = day.id
-                milestone.deadline = day.date
+        
+        # Handle deadline separately
+        deadline_str = request.form.get('deadline')
+        if deadline_str:
+            try:
+                new_deadline = datetime.strptime(deadline_str, '%Y-%m-%d')
+                # Ensure deadline is a datetime with time component
+                if new_deadline.time() == datetime.min.time():
+                    milestone.deadline = new_deadline
+                else:
+                    milestone.deadline = datetime.combine(new_deadline.date(), datetime.min.time())
+            except ValueError:
+                flash('Invalid deadline format. Deadline not changed.', 'warning')
         
         if request.form.get('goals_json'):
             milestone.specific_goals = request.form['goals_json']
@@ -334,7 +371,7 @@ def get_goals(id):
 def manage_categories():
     """Manage categories"""
     categories = Category.query.all()
-    return render_template('manage_categories.html', categories=categories)
+    return render_template('milestone/manage_categories.html', categories=categories)
 
 @milestone_bp.route('/categories/add', methods=['POST'])
 def add_category():
@@ -367,7 +404,7 @@ def manage_subjects():
     """Manage subjects"""
     subjects = Subject.query.all()
     categories = Category.query.filter_by(is_active=True).all()
-    return render_template('manage_subjects.html', subjects=subjects, categories=categories)
+    return render_template('milestone/manage_subjects.html', subjects=subjects, categories=categories)
 
 @milestone_bp.route('/subjects/add', methods=['POST'])
 def add_subject():

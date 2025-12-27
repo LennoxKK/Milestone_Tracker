@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta,time
 from flask_sqlalchemy import SQLAlchemy
 
 db = SQLAlchemy()
@@ -116,11 +116,22 @@ class Milestone(db.Model):
             'created_at': self.created_at.strftime('%Y-%m-%d %H:%M') if self.created_at else None,
             'day_id': self.day_id,
         }
-    
+
+
     def is_late(self):
         if not self.deadline or self.completed:
             return False
-        return self.deadline < datetime.utcnow()
+
+        # If deadline has a specific time → never late
+        if self.deadline.time() != time(0, 0):
+            return False
+
+        # Date-only deadline → late only if the day has passed
+        now = datetime.utcnow().date()
+        deadline_date = self.deadline.date()
+
+        return now > deadline_date
+
     
     def get_status(self):
         if self.completed:
